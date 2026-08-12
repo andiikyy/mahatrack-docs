@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MahaTrack — Dokumentasi Aplikasi Sistem Informasi Akademik Mahasiswa</title>
+<meta name="description" content="Dokumentasi lengkap aplikasi MahaTrack: fitur, latar belakang, tujuan, target pengguna, arsitektur, API, instalasi, keamanan, performa, studi kasus, FAQ, lisensi, dan kontak.">
+<style>
+  :root{
+    --indigo:#3F51B5; --indigo-dark:#303F9F; --cyan:#00ACC1; --accent:#FFB300;
+    --bg:#F4F6FB; --ink:#1a2233; --muted:#5b6478; --line:#e3e8f2;
+    --card:#ffffff; --code:#0f172a; --ok:#16a34a; --warn:#ea580c; --danger:#dc2626;
+    --radius:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;scroll-padding-top:84px}
+  body{font-family:'Segoe UI',system-ui,-apple-system,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.65}
+  a{color:var(--indigo)}
+  /* ---------- Navbar ---------- */
+  .nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .nav-inner{max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;color:var(--indigo);text-decoration:none}
+  .logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--indigo),var(--cyan));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900}
+  .nav-links{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+  .nav-links a{padding:7px 12px;border-radius:9px;color:var(--muted);text-decoration:none;font-size:13.5px;font-weight:600;transition:.15s}
+  .nav-links a:hover{background:#eef1fb;color:var(--indigo)}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:11px;text-decoration:none;font-weight:700;font-size:14px;transition:.15s;border:1px solid transparent;cursor:pointer}
+  .btn-primary{background:linear-gradient(135deg,var(--indigo),var(--cyan));color:#fff}
+  .btn-primary:hover{filter:brightness(1.06)}
+  .btn-outline{border-color:var(--line);color:var(--indigo);background:#fff}
+  .btn-outline:hover{border-color:var(--indigo)}
+  /* ---------- Hero ---------- */
+  .hero{background:linear-gradient(135deg,#303F9F 0%,#3F51B5 45%,#00ACC1 100%);color:#fff;padding:72px 20px 60px;text-align:center}
+  .hero h1{font-size:clamp(30px,5vw,52px);font-weight:900;letter-spacing:-.5px}
+  .hero p{max-width:720px;margin:18px auto 0;font-size:clamp(15px,2vw,18px);opacity:.92}
+  .hero .badges{margin-top:26px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .chip{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);padding:7px 16px;border-radius:999px;font-size:13px;font-weight:600}
+  .hero-actions{margin-top:30px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .hero .btn{background:#fff;color:var(--indigo);box-shadow:0 8px 24px rgba(0,0,0,.18)}
+  .hero .btn.ghost{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.6)}
+  .quick-stats{max-width:1000px;margin:34px auto 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+  .qstat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:16px}
+  .qstat b{display:block;font-size:26px}
+  .qstat span{font-size:12.5px;opacity:.85}
+  /* ---------- Layout ---------- */
+  main{max-width:1180px;margin:0 auto;padding:36px 20px 80px}
+  section{margin-top:56px;scroll-margin-top:84px}
+  h2{font-size:clamp(22px,3vw,30px);font-weight:800;letter-spacing:-.3px;display:flex;align-items:center;gap:12px}
+  h2 .num{background:linear-gradient(135deg,var(--indigo),var(--cyan));color:#fff;width:38px;height:38px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+  h3{font-size:18px;font-weight:750;margin:22px 0 8px;color:var(--indigo-dark)}
+  h4{font-size:15px;font-weight:700;margin:16px 0 6px}
+  p{margin:8px 0}
+  .lead{font-size:16px;color:var(--muted)}
+  .grid{display:grid;gap:18px}
+  .grid-2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .grid-3{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+  .grid-4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:0 1px 2px rgba(20,30,60,.04)}
+  .card h3{margin-top:0}
+  ul.clean{list-style:none}
+  ul.clean li{padding:8px 0 8px 30px;position:relative;border-bottom:1px dashed var(--line)}
+  ul.clean li:last-child{border-bottom:none}
+  ul.clean li::before{content:"✓";position:absolute;left:4px;top:8px;color:var(--ok);font-weight:800}
+  ul.clean.red li::before{color:var(--danger)}
+  ul.bullets{padding-left:20px}
+  ul.bullets li{margin:6px 0}
+  .toc{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px}
+  .toc a{display:flex;gap:10px;align-items:baseline;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 14px;font-size:13.5px;color:var(--ink);font-weight:600;transition:.15s}
+  .toc a:hover{border-color:var(--indigo);background:#eef1fb;transform:translateY(-1px)}
+  .toc a .n{color:var(--cyan);font-weight:800;flex:none}
+  /* ---------- Mockups ---------- */
+  .mockup{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px 18px 8px;text-align:center;transition:.2s}
+  .mockup:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(63,81,181,.12)}
+  .mockup svg{max-width:260px;width:100%;height:auto}
+  .mockup figcaption{font-size:13px;font-weight:700;color:var(--muted);padding:10px 4px 8px}
+  figure{border:1px solid var(--line);background:#fff;border-radius:var(--radius);overflow:hidden;margin:18px 0}
+  figure figcaption{font-size:13px;color:var(--muted);padding:10px 16px;border-top:1px solid var(--line);text-align:center}
+  figure img,figure svg{display:block;width:100%;height:auto}
+  /* ---------- Code & tables ---------- */
+  pre{background:var(--code);color:#e2e8f0;border-radius:12px;padding:16px 18px;overflow:auto;font-family:'Cascadia Code',Consolas,monospace;font-size:13px;line-height:1.55;margin:12px 0}
+  pre .c{color:#7dd3fc}
+  pre .g{color:#6ee7b7}
+  pre .o{color:#fca5a5}
+  pre .b{color:#fbbf24}
+  pre .cm{color:#94a3b8}
+  code{font-family:'Cascadia Code',Consolas,monospace;font-size:13px}
+  p code,li code,td code{background:#eef1fb;color:var(--indigo-dark);padding:2px 6px;border-radius:6px;font-size:12.5px}
+  table{width:100%;border-collapse:collapse;margin:14px 0;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:13.5px}
+  th{background:#f0f3fb;text-align:left;padding:10px 12px;font-size:12.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted)}
+  td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}
+  tr:hover td{background:#fafbff}
+  .tbl-wrap{overflow-x:auto}
+  .tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700}
+  .t-green{background:#e7f6ec;color:#166534}
+  .t-blue{background:#e7eefa;color:#1e40af}
+  .t-orange{background:#fff4e5;color:#9a3412}
+  .t-red{background:#fdeaea;color:#991b1b}
+  .t-purple{background:#f3e8ff;color:#6b21a8}
+  .t-cyan{background:#e0f7fa;color:#0e7490}
+  .method{display:inline-block;width:58px;text-align:center;border-radius:6px;font-weight:800;font-size:11px;padding:2px 0;color:#fff}
+  .m-post{background:#16a34a}.m-get{background:#2563eb}.m-put{background:#d97706}.m-patch{background:#7c3aed}.m-del{background:#dc2626}
+  /* ---------- Flow / diagram ---------- */
+  .flow{display:flex;align-items:stretch;gap:12px;flex-wrap:wrap;justify-content:center;margin:18px 0}
+  .node{background:#fff;border:1.5px solid var(--indigo);border-radius:14px;padding:16px 20px;text-align:center;min-width:130px;font-weight:700;font-size:13.5px}
+  .node small{display:block;font-weight:500;color:var(--muted);font-size:12px;margin-top:2px}
+  .node.fill{background:linear-gradient(135deg,var(--indigo),var(--cyan));border:none;color:#fff}
+  .arrow{align-self:center;font-size:22px;color:var(--cyan);font-weight:800}
+  .step{display:flex;gap:14px;margin:10px 0}
+  .step .n{flex:none;width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--indigo),var(--cyan));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px}
+  .arch{background:#0f172a;color:#e2e8f0;border-radius:12px;padding:18px;font-family:monospace;font-size:13px;line-height:1.6;overflow:auto;white-space:pre}
+  .note{background:#fff7e6;border:1px solid #f5d48f;border-radius:12px;padding:12px 16px;font-size:13.5px;color:#7c4a03;margin:14px 0}
+  .ok{background:#e7f6ec;border:1px solid #b8e5c5;color:#14532d}
+  .tocenter{text-align:center}
+  .footer{background:#0f172a;color:#cbd5e1;padding:40px 20px;margin-top:70px;font-size:14px}
+  .footer-inner{max-width:1180px;margin:0 auto;display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
+  .footer b{color:#fff}
+  .wa{background:#25D366}
+  @media(max-width:760px){.nav-links{display:none}.hero{padding:52px 16px 44px}}
+</style>
+</head>
+<body>
+
+<!-- SVG reusable phone frame -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="appGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3F51B5"/><stop offset="1" stop-color="#00ACC1"/>
+    </linearGradient>
+    <symbol id="phone" viewBox="0 0 380 820">
+      <rect x="4" y="4" width="372" height="812" rx="42" fill="#171717" stroke="#3d3d3d" stroke-width="2"/>
+      <rect x="14" y="14" width="352" height="792" rx="30" fill="#F4F6FB"/>
+      <rect x="150" y="6" width="80" height="6" rx="3" fill="#2a2a2a"/>
+    </symbol>
+    <symbol id="sb" viewBox="0 0 380 820">
+      <text x="30" y="38" font-size="13" fill="#374151" font-family="Arial">9:41</text>
+      <rect x="306" y="26" width="20" height="12" rx="3" fill="none" stroke="#374151" stroke-width="1.2"/>
+      <rect x="308" y="28" width="14" height="8" rx="1.5" fill="#4CAF50"/>
+      <text x="334" y="38" font-size="12" fill="#374151" font-family="Arial">100%</text>
+    </symbol>
+    <symbol id="navbar" viewBox="0 0 380 820">
+      <rect x="14" y="756" width="352" height="50" rx="0" fill="#FFFFFF"/>
+      <line x1="14" y1="756" x2="366" y2="756" stroke="#E3E8F2" stroke-width="1"/>
+      <g font-family="Arial" font-size="10.5" text-anchor="middle">
+        <g fill="#3F51B5" font-weight="bold"><rect x="22" y="770" width="40" height="22" rx="10" fill="#D5F6FB"/><text x="42" y="768" fill="#3F51B5">⌂</text><text x="42" y="793" fill="#3F51B5">Beranda</text></g>
+        <g fill="#6b7280"><text x="116" y="768">◷</text><text x="116" y="793">Jadwal</text></g>
+        <g fill="#6b7280"><text x="190" y="768">□</text><text x="190" y="793">Tugas</text></g>
+        <g fill="#6b7280"><text x="264" y="768">★</text><text x="264" y="793">Nilai</text></g>
+        <g fill="#6b7280"><text x="338" y="768">◉</text><text x="338" y="793">Profil</text></g>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="#top"><span class="logo">M</span> MahaTrack</a>
+    <nav class="nav-links">
+      <a href="#fitur">Fitur</a>
+      <a href="#latar">Latar Belakang</a>
+      <a href="#arsitektur">Arsitektur</a>
+      <a href="#api">API</a>
+      <a href="#instalasi">Instalasi</a>
+      <a href="#faq">FAQ</a>
+      <a href="#kontak">Kontak</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero" id="top">
+  <h1>MahaTrack</h1>
+  <p>Sistem Informasi Akademik Mahasiswa — aplikasi mobile yang menghubungkan mahasiswa dengan informasi jadwal kuliah, tugas, nilai, dan pengumuman akademik secara real-time.</p>
+  <div class="badges">
+    <span class="chip">Flutter</span><span class="chip">Node.js + Express</span>
+    <span class="chip">MySQL</span><span class="chip">JWT Auth</span><span class="chip">Role Admin &amp; Mahasiswa</span>
+  </div>
+  <div class="hero-actions">
+    <a class="btn" href="https://github.com/andiikyy/backend-tugas-uas" target="_blank" rel="noopener">GitHub Backend</a>
+    <a class="btn ghost" href="#fitur">Lihat Fitur</a>
+    <a class="btn ghost" href="#api">Dokumentasi API</a>
+  </div>
+  <div class="quick-stats">
+    <div class="qstat"><b>2</b><span>Role Pengguna</span></div>
+    <div class="qstat"><b>11+</b><span>Fitur Utama</span></div>
+    <div class="qstat"><b>20+</b><span>Endpoint API</span></div>
+    <div class="qstat"><b>7</b><span>Tabel Database</span></div>
+  </div>
+</div>
+
+<main>
+  <!-- DAFTAR ISI -->
+  <section id="dafis" style="margin-top:0">
+    <h2><span class="num">☰</span> Daftar Isi</h2>
+    <div class="toc" style="margin-top:18px">
+      <a href="#fitur"><span class="n">01</span> Penjelasan &amp; Fitur Lengkap</a>
+      <a href="#latar"><span class="n">02</span> Latar Belakang</a>
+      <a href="#tujuan"><span class="n">03</span> Tujuan</a>
+      <a href="#target"><span class="n">04</span> Target Pengguna</a>
+      <a href="#manfaat"><span class="n">05</span> Manfaat</a>
+      <a href="#alasan"><span class="n">06</span> Alasan Memilih Aplikasi</a>
+      <a href="#tampilan"><span class="n">07</span> Foto Beranda &amp; Fitur (Mockup)</a>
+      <a href="#alur"><span class="n">08</span> Alur Penggunaan</a>
+      <a href="#role"><span class="n">09</span> Role Pengguna</a>
+      <a href="#modul"><span class="n">10</span> Modul Sistem</a>
+      <a href="#teknologi"><span class="n">11</span> Teknologi yang Digunakan</a>
+      <a href="#arsitektur"><span class="n">12</span> Arsitektur Sistem</a>
+      <a href="#api"><span class="n">13</span> API &amp; Contoh Request/Response</a>
+      <a href="#instalasi"><span class="n">14</span> Langkah Instalasi</a>
+      <a href="#kebutuhan"><span class="n">15</span> Kebutuhan Sistem</a>
+      <a href="#keamanan"><span class="n">16</span> Keamanan Aplikasi</a>
+      <a href="#performa"><span class="n">17</span> Performa Aplikasi</a>
+      <a href="#studi"><span class="n">18</span> Studi Kasus</a>
+      <a href="#faq"><span class="n">19</span> Pertanyaan Umum (FAQ)</a>
+      <a href="#lisensi"><span class="n">20</span> Lisensi</a>
+      <a href="#kontak"><span class="n">21</span> Hubungi Kami</a>
+    </div>
+  </section>
+
+  <!-- 1. FITUR -->
+  <section id="fitur">
+    <h2><span class="num">01</span> Penjelasan &amp; Fitur Lengkap</h2>
+    <p class="lead">MahaTrack adalah aplikasi <b>sistem informasi akademik</b> berbasis mobile yang membantu mahasiswa memantau seluruh aktivitas perkuliahan dalam satu aplikasi, serta menyediakan panel admin untuk mengelola data akademik.</p>
+    <div class="grid grid-2" style="margin-top:18px">
+      <div class="card">
+        <h3>Fitur untuk Mahasiswa</h3>
+        <ul class="clean">
+          <li><b>Login &amp; Registrasi</b> — masuk dengan email &amp; password; mahasiswa baru dapat mendaftar mandiri.</li>
+          <li><b>Beranda (Dashboard)</b> — ringkasan Total SKS, jumlah tugas belum selesai, IPK, jadwal hari ini, tugas terdekat, dan pengumuman.</li>
+          <li><b>Jadwal Kuliah</b> — tampilan jadwal per hari lengkap dengan jam, ruangan, dan dosen.</li>
+          <li><b>Mata Kuliah</b> — daftar mata kuliah beserta kode, SKS, semester, dan dosen pengampu.</li>
+          <li><b>Tugas Saya</b> — daftar tugas beserta deadline dan status (<code>belum</code>/<code>selesai</code>), ubah status, dan unggah file jawaban (maks. 10 MB).</li>
+          <li><b>Nilai Saya</b> — nilai per mata kuliah per semester beserta predikat huruf.</li>
+          <li><b>Pengumuman</b> — informasi akademik terbaru yang diurutkan berdasarkan tanggal.</li>
+          <li><b>Profil</b> — lihat dan perbarui data diri (nama, email, NIM, prodi, fakultas, semester, no. HP, alamat, password).</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Fitur untuk Admin</h3>
+        <ul class="clean">
+          <li><b>Dashboard Admin</b> — statistik jumlah users, mahasiswa, mata kuliah, jadwal, tugas, nilai, dan pengumuman.</li>
+          <li><b>Kelola Pengguna</b> — tambah, ubah, dan hapus akun (<code>users</code>).</li>
+          <li><b>Kelola Mahasiswa</b> — CRUD data mahasiswa.</li>
+          <li><b>Kelola Mata Kuliah</b> — CRUD data mata kuliah.</li>
+          <li><b>Kelola Jadwal</b> — CRUD jadwal perkuliahan.</li>
+          <li><b>Kelola Tugas</b> — CRUD tugas untuk setiap mahasiswa.</li>
+          <li><b>Kelola Nilai</b> — input dan ubah nilai mahasiswa.</li>
+          <li><b>Kelola Pengumuman</b> — publikasikan pengumuman akademik.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. LATAR BELAKANG -->
+  <section id="latar">
+    <h2><span class="num">02</span> Latar Belakang</h2>
+    <div class="card">
+      <p>Mahasiswa sering kesulitan mendapatkan informasi akademik secara cepat dan terpusat. Jadwal kuliah, tugas, nilai, dan pengumuman biasanya tersebar di berbagai media — papan pengumuman fisik, grup chat, atau situs web yang tidak selalu mudah diakses dari ponsel. Akibatnya, mahasiswa kerap melewatkan <b>deadline tugas</b> dan <b>informasi penting</b>.</p>
+      <p>MahaTrack lahir sebagai solusi untuk memusatkan seluruh kebutuhan informasi akademik dalam satu aplikasi mobile yang ringan, cepat, dan mudah digunakan. Aplikasi ini dikembangkan sebagai bagian dari tugas UAS Pemrograman Mobile dan dibangun di atas database <code>mahatrack_db</code> dengan arsitektur <b>Flutter &harr; REST API (Node.js) &harr; MySQL</b>.</p>
+    </div>
+  </section>
+
+  <!-- 3. TUJUAN -->
+  <section id="tujuan">
+    <h2><span class="num">03</span> Tujuan</h2>
+    <div class="grid grid-3">
+      <div class="card"><h3>Memusatkan Informasi</h3><p>Menghadirkan jadwal, tugas, nilai, dan pengumuman dalam satu aplikasi yang selalu dapat diakses mahasiswa.</p></div>
+      <div class="card"><h3>Membantu Manajemen Waktu</h3><p>Menampilkan deadline tugas secara jelas sehingga mahasiswa dapat mengatur prioritas dan menyelesaikan tugas tepat waktu.</p></div>
+      <div class="card"><h3>Memudahkan Administrasi</h3><p>Memberi admin panel CRUD terpusat untuk mengelola seluruh data akademik tanpa proses manual.</p></div>
+    </div>
+  </section>
+
+  <!-- 4. TARGET -->
+  <section id="target">
+    <h2><span class="num">04</span> Target Pengguna</h2>
+    <div class="grid grid-3">
+      <div class="card"><h3>Mahasiswa</h3><p>Mahasiswa aktif yang ingin memantau jadwal kuliah, tugas beserta deadline, nilai, dan pengumuman akademik dari ponsel.</p></div>
+      <div class="card"><h3>Admin Akademik</h3><p>Staf atau petugas akademik yang mengelola data mahasiswa, mata kuliah, jadwal, tugas, nilai, dan pengumuman.</p></div>
+      <div class="card"><h3>Perguruan Tinggi</h3><p>Kampus yang membutuhkan sarana informasi akademik digital yang ringan dan terjangkau.</p></div>
+    </div>
+  </section>
+
+  <!-- 5. MANFAAT -->
+  <section id="manfaat">
+    <h2><span class="num">05</span> Manfaat</h2>
+    <div class="grid grid-2">
+      <div class="card">
+        <h3>Bagi Mahasiswa</h3>
+        <ul class="bullets">
+          <li>Mengurangi risiko lupa jadwal dan deadline tugas.</li>
+          <li>Mengunggah jawaban tugas langsung dari ponsel.</li>
+          <li>Mengetahui nilai setiap mata kuliah secara transparan.</li>
+          <li>Mendapat pengumuman akademik terbaru lebih cepat.</li>
+          <li>Memperbarui data diri kapan saja tanpa datang ke kampus.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Bagi Admin / Institusi</h3>
+        <ul class="bullets">
+          <li>Pengelolaan data akademik terpusat dan mudah (CRUD).</li>
+          <li>Distribusi pengumuman langsung ke semua mahasiswa.</li>
+          <li>Monitoring statistik data melalui dashboard admin.</li>
+          <li>Berbasis web API sehingga mudah diintegrasikan di masa depan.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. ALASAN -->
+  <section id="alasan">
+    <h2><span class="num">06</span> Alasan Memilih Aplikasi Ini</h2>
+    <div class="grid grid-3">
+      <div class="card"><h3>Ringan &amp; Modern</h3><p>Dibangun dengan Flutter sehingga tampilan mulus, cepat, dan konsisten di Android maupun platform lain.</p></div>
+      <div class="card"><h3>Ampere Data Terpusat</h3><p>Semua data akademik tersimpan dalam satu database <code>mahatrack_db</code> dengan relasi yang jelas dan terstruktur.</p></div>
+      <div class="card"><h3>Keamanan Terjaga</h3><p>Autentikasi JWT, otorisasi berbasis peran, password di-hash (bcrypt), dan validasi input di sisi server.</p></div>
+      <div class="card"><h3>Fokus pada Deadline</h3><p>Prioritas utama pada kejelasan deadline tugas sehingga mahasiswa selalu tahu apa yang harus dikerjakan.</p></div>
+      <div class="card"><h3>Mudah Dikembangkan</h3><p>Arsitektur API REST yang rapi memudahkan penambahan fitur (mis. portal dosen) di masa mendatang.</p></div>
+      <div class="card"><h3>Ketersediaan Kontak</h3><p>Dukungan dan kontak pengembang selalu tersedia melalui WhatsApp 082237764725.</p></div>
+    </div>
+  </section>
+
+  <!-- 7. TAMPILAN -->
+  <section id="tampilan">
+    <h2><span class="num">07</span> Foto Beranda &amp; Fitur</h2>
+    <p class="lead">Gambar berikut adalah mockup tampilan aplikasi yang menggambarkan beranda dan fitur-fitur utama MahaTrack (desain sesuai implementasi Flutter).</p>
+
+    <h3>Beranda Aplikasi (Dashboard Mahasiswa)</h3>
+    <figure>
+      <svg viewBox="0 0 380 820" role="img" aria-label="Mockup beranda MahaTrack">
+        <use href="#phone"/><use href="#sb"/>
+        <!-- AppBar gradient -->
+        <rect x="14" y="44" width="352" height="110" fill="url(#appGrad)"/>
+        <text x="30" y="78" font-size="15" font-weight="bold" fill="#fff" font-family="Arial">MahaTrack</text>
+        <text x="30" y="106" font-size="16" font-weight="bold" fill="#fff" font-family="Arial">Halo, Andi Muhammad</text>
+        <text x="30" y="126" font-size="11" fill="#e0f2fe" font-family="Arial">Semester 6 • Sistem Informasi</text>
+        <!-- info cards -->
+        <g font-family="Arial">
+          <rect x="26" y="166" width="100" height="72" rx="14" fill="#e7eefa"/>
+          <text x="38" y="192" font-size="17" font-weight="bold" fill="#1e40af">15</text>
+          <text x="38" y="210" font-size="10.5" fill="#4b5563">Total SKS</text>
+          <rect x="140" y="166" width="100" height="72" rx="14" fill="#fff4e5"/>
+          <text x="152" y="192" font-size="17" font-weight="bold" fill="#9a3412">2</text>
+          <text x="152" y="210" font-size="10.5" fill="#4b5563">Tugas Belum</text>
+          <rect x="254" y="166" width="100" height="72" rx="14" fill="#e7f6ec"/>
+          <text x="266" y="192" font-size="17" font-weight="bold" fill="#166534">3.47</text>
+          <text x="266" y="210" font-size="10.5" fill="#4b5563">IPK</text>
+        </g>
+        <!-- section jadwal -->
+        <g font-family="Arial">
+          <rect x="26" y="254" width="4" height="16" rx="2" fill="#3F51B5"/>
+          <text x="38" y="268" font-size="14" font-weight="bold" fill="#1a2233">Jadwal Hari Ini</text>
+          <text x="326" y="268" font-size="11" fill="#3F51B5" text-anchor="end">Lihat semua</text>
+          <rect x="26" y="278" width="328" height="52" rx="14" fill="#fff" stroke="#e3e8f2"/>
+          <text x="42" y="298" font-size="13" font-weight="bold" fill="#1a2233">Pemrograman Mobile</text>
+          <text x="42" y="316" font-size="11" fill="#6b7280">08:00–10:30 • Lab Komputer 1</text>
+          <rect x="26" y="338" width="328" height="52" rx="14" fill="#fff" stroke="#e3e8f2"/>
+          <text x="42" y="358" font-size="13" font-weight="bold" fill="#1a2233">Basis Data</text>
+          <text x="42" y="376" font-size="11" fill="#6b7280">10:00–12:30 • Ruang 201</text>
+        </g>
+        <!-- section tugas -->
+        <g font-family="Arial">
+          <rect x="26" y="406" width="4" height="16" rx="2" fill="#3F51B5"/>
+          <text x="38" y="420" font-size="14" font-weight="bold" fill="#1a2233">Tugas Terdekat</text>
+          <text x="326" y="420" font-size="11" fill="#3F51B5" text-anchor="end">Lihat semua</text>
+          <rect x="26" y="430" width="328" height="56" rx="14" fill="#fff" stroke="#e3e8f2"/>
+          <text x="42" y="452" font-size="12.5" font-weight="bold" fill="#1a2233">Membuat Aplikasi Flutter</text>
+          <text x="42" y="470" font-size="11" fill="#6b7280">Deadline: 15 Agu 2026</text>
+          <rect x="290" y="440" width="52" height="20" rx="8" fill="#e7eefa"/>
+          <text x="316" y="454" font-size="10" font-weight="bold" fill="#1e40af" text-anchor="middle">SI301</text>
+        </g>
+        <!-- section pengumuman -->
+        <g font-family="Arial">
+          <rect x="26" y="500" width="4" height="16" rx="2" fill="#3F51B5"/>
+          <text x="38" y="514" font-size="14" font-weight="bold" fill="#1a2233">Pengumuman</text>
+          <text x="326" y="514" font-size="11" fill="#3F51B5" text-anchor="end">Lihat semua</text>
+          <rect x="26" y="526" width="328" height="52" rx="14" fill="#fff" stroke="#e3e8f2"/>
+          <text x="42" y="548" font-size="12.5" font-weight="bold" fill="#1a2233">Jadwal Ujian Akhir Semester</text>
+          <text x="42" y="566" font-size="11" fill="#6b7280">08 Agu 2026</text>
+        </g>
+        <use href="#navbar"/>
+      </svg>
+      <figcaption>Beranda (Dashboard Mahasiswa): Total SKS, Tugas Belum, IPK, Jadwal Hari Ini, Tugas Terdekat, dan Pengumuman.</figcaption>
+    </figure>
+
+    <h3>Galeri Fitur Utama</h3>
+    <div class="grid grid-3">
+      <figure class="mockup" style="margin:0">
+        <svg viewBox="0 0 380 820" role="img" aria-label="Mockup login">
+          <use href="#phone"/><use href="#sb"/>
+          <rect x="14" y="44" width="352" height="66" fill="url(#appGrad)"/>
+          <text x="190" y="86" font-size="16" font-weight="bold" fill="#fff" font-family="Arial" text-anchor="middle">Masuk</text>
+          <text x="190" y="140" font-size="21" font-weight="bold" fill="#1a2233" font-family="Arial" text-anchor="middle">Selamat Datang!</text>
+          <text x="190" y="162" font-size="11.5" fill="#6b7280" font-family="Arial" text-anchor="middle">Masuk ke akun mahasiswa Anda</text>
+          <g font-family="Arial">
+            <text x="30" y="200" font-size="11" fill="#374151">Email</text>
+            <rect x="26" y="208" width="328" height="44" rx="12" fill="#f1f3f8"/>
+            <text x="40" y="236" font-size="12" fill="#9ca3af">andi@gmail.com</text>
+            <text x="30" y="276" font-size="11" fill="#374151">Password</text>
+            <rect x="26" y="284" width="328" height="44" rx="12" fill="#f1f3f8"/>
+            <text x="40" y="312" font-size="12" fill="#9ca3af">••••••••</text>
+            <rect x="26" y="346" width="328" height="48" rx="12" fill="url(#appGrad)"/>
+            <text x="190" y="376" font-size="14" font-weight="bold" fill="#fff" text-anchor="middle">Masuk</text>
+            <text x="190" y="424" font-size="12" fill="#6b7280" text-anchor="middle">Belum punya akun? <tspan fill="#3F51B5" font-weight="bold">Daftar</tspan></text>
+            <rect x="150" y="452" width="80" height="1" fill="#e3e8f2"/>
+          </g>
+        </svg>
+        <figcaption>Login</figcaption>
+      </figure>
+
+      <figure class="mockup" style="margin:0">
+        <svg viewBox="0 0 380 820" role="img" aria-label="Mockup jadwal">
+          <use href="#phone"/><use href="#sb"/>
+          <rect x="14" y="44" width="352" height="66" fill="url(#appGrad)"/>
+          <text x="190" y="86" font-size="16" font-weight="bold" fill="#fff" font-family="Arial" text-anchor="middle">Jadwal Kuliah</text>
+          <g font-family="Arial">
+            <rect x="26" y="124" width="46" height="28" rx="14" fill="url(#appGrad)"/>
+            <text x="49" y="142" font-size="11" font-weight="bold" fill="#fff" text-anchor="middle">Sen</text>
+            <rect x="78" y="124" width="46" height="28" rx="14" fill="#fff" stroke="#e3e8f2"/>
+            <text x="101" y="142" font-size="11" fill="#6b7280" text-anchor="middle">Sel</text>
+            <rect x="130" y="124" width="46" height="28" rx="14" fill="#fff" stroke="#e3e8f2"/>
+            <text x="153" y="142" font-size="11" fill="#6b7280" text-anchor="middle">Rab</text>
+            <rect x="182" y="124" width="46" height="28" rx="14" fill="#fff" stroke="#e3e8f2"/>
+            <text x="205" y="142" font-size="11" fill="#6b7280" text-anchor="middle">Kam</text>
+            <rect x="234" y="124" width="46" height="28" rx="14" fill="#fff" stroke="#e3e8f2"/>
+            <text x="257" y="142" font-size="11" fill="#6b7280" text-anchor="middle">Jum</text>
+          </g>
+          <g font-family="Arial">
+            <rect x="26" y="168" width="60" height="60" rx="14" fill="#e7eefa"/>
+            <text x="56" y="196" font-size="12" font-weight="bold" fill="#1e40af" text-anchor="middle">08.00</text>
+            <text x="56" y="212" font-size="9.5" fill="#6b7280" text-anchor="middle">10.30</text>
+            <rect x="96" y="168" width="258" height="60" rx="14" fill="#fff" stroke="#e3e8f2"/>
+            <text x="110" y="192" font-size="13" font-weight="bold" fill="#1a2233">Pemrograman Mobile</text>
+            <text x="110" y="210" font-size="11" fill="#6b7280">Lab Komputer 1 • Dr. Budi</text>
+            <rect x="26" y="240" width="60" height="60" rx="14" fill="#e0f7fa"/>
+            <text x="56" y="268" font-size="12" font-weight="bold" fill="#0e7490" text-anchor="middle">10.00</text>
+            <text x="56" y="284" font-size="9.5" fill="#6b7280" text-anchor="middle">12.30</text>
+            <rect x="96" y="240" width="258" height="60" rx="14" fill="#fff" stroke="#e3e8f2"/>
+            <text x="110" y="264" font-size="13" font-weight="bold" fill="#1a2233">Basis Data</text>
+            <text x="110" y="282" font-size="11" fill="#6b7280">Ruang 201 • Dr. Ahmad</text>
+            <rect x="26" y="312" width="60" height="60" rx="14" fill="#f3e8ff"/>
+            <text x="56" y="340" font-size="12" font-weight="bold" fill="#6b21a8" text-anchor="middle">13.00</text>
+            <text x="56" y="356" font-size="9.5" fill="#6b7280" text-anchor="middle">15.30</text>
+            <rect x="96" y="312" width="258" height="60" rx="14" fill="#fff" stroke="#e3e8f2"/>
+            <text x="110" y="336" font-size="13" font-weight="bold" fill="#1a2233">Analisis &amp; Perancangan Sistem</text>
+            <text x="110" y="354" font-size="11" fill="#6b7280">Ruang 203 • Dr. Andi</text>
+          </g>
+          <use href="#navbar"/>
+        </svg>
+        <figcaption>Jadwal per Hari</figcaption>
+      </figure>
+
+      <figure class="mockup" style="margin:0">
+        <svg viewBox="0 0 380 820" role="img" aria-label="Mockup tugas">
+          <use href="#phone"/><use href="#sb"/>
+          <rect x="14" y="44" width="352" height="66" fill="url(#appGrad)"/>
+          <text x="190" y="86" font-size="16" font-weight="bold" fill="#fff" font-family="Arial" text-anchor="middle">Tugas Saya</text>
+          <g font-family="Arial">
+            <rect x="26" y="126" width="328" height="74" rx="14" fill="#fff" stroke="#e3e8f2"/>
+            <text x="40" y="150" font-size="13" font-weight="bold" fill="#1a2233">Membuat Aplikasi Flutter</text>
+            <text x="40" y="168" font-size="11" fill="#6b7280">Pemrograman Mobile • 15 Agu 2026</text>
+            <rect x="40" y="176" width="52" height="18" rx="8" fill="#e7f6ec"/>
+            <text x="66" y="189" font-size="10" font-weight="bold" fill="#166534" text-anchor="middle">Selesai</text>
+            <text x="330" y="186" font-size="14" fill="#3F51B5" text-anchor="end">⇪</text>
+            <rect x="26" y="212" width="328" height="74" rx="14" fill="#fff" stroke="#e3e8f2"/>
+            <text x="40" y="236" font-size="13" font-weight="bold" fill="#1a2233">Membuat ERD</text>
+            <text x="40" y="254" font-size="11" fill="#6b7280">Basis Data • 18 Agu 2026</text>
+            <rect x="40" y="262" width="52" height="18" rx="8" fill="#fff4e5"/>
+            <text x="66" y="275" font-size="10" font-weight="bold" fill="#9a3412" text-anchor="middle">Belum</text>
+            <text x="330" y="272" font-size="14" fill="#3F51B5" text-anchor="end">⇪</text>
+            <rect x="26" y="298" width="328" height="74" rx="14" fill="#fff" stroke="#e3e8f2"/>
+            <text x="40" y="322" font-size="13" font-weight="bold" fill="#1a2233">Praktikum Flutter</text>
+            <text x="40" y="340" font-size="11" fill="#6b7280">Pemrograman Mobile • 16 Agu 2026</text>
+            <rect x="40" y="348" width="52" height="18" rx="8" fill="#fff4e5"/>
+            <text x="66" y="361" font-size="10" font-weight="bold" fill="#9a3412" text-anchor="middle">Belum</text>
+            <text x="330" y="358" font-size="14" fill="#3F51B5" text-anchor="end">⇪</text>
+            <text x="26" y="400" font-size="11" fill="#9ca3af">Ketuk ikon ⇪ untuk mengunggah file jawaban</text>
+          </g>
+          <use href="#navbar"/>
+        </svg>
+        <figcaption>Daftar Tugas &amp; Status</figcaption>
+      </figure>
+
+      <figure class="mockup" style="margin:0">
+        <svg viewBox="0 0 380 820" role="img" aria-label="Mockup nilai">
+          <use href="#phone"/><use href="#sb"/>
+          <rect x="14" y="44" width="352" height="66" fill="url(#appGrad)"/>
+          <text x="190" y="86" font-size="16" font-weight="bold" fill="#fff" font-family="Arial" text-anchor="middle">Nilai Saya</text>
+          <g font-family="Arial">
+            <rect x="26" y="128" width="328" height="62" rx="14" fill="#e7f6ec"/>
+            <text x="40" y="152" font-size="12" fill="#166534">IPK Kumulatif</text>
+            <text x="40" y="176" font-size="22" font-weight="bold" fill="#166534">3.47</text>
+            <text x="26" y="216" font-size="13" font-weight="bold" fill="#1a2233">Semester 6</text>
+            <rect x="26" y="226" width="328" height="52" rx="14" fill="#fff" stroke="#e3e8f2"/>
+            <text x="40" y="248" font-size="12.5" font-weight="bold" fill="#1a2233">Pemrograman Mobile</text>
+            <text x="40" y="266" font-size="11" fill="#6b7280">SI301 • 3 SKS</text>
+            <rect x="290" y="236" width="52" height="26" rx="8" fill="#e7f6ec"/>
+            <text x="316" y="254" font-size="12" font-weight="bold" fill="#166534" text-anchor="middle">A</text>
+            <rect x="26" y="290" width="328" height="52" rx="14" fill="#fff" stroke="#e3e8f2"/>
+            <text x="40" y="312" font-size="12.5" font-weight="bold" fill="#1a2233">Basis Data</text>
+            <text x="40" y="330" font-size="11" fill="#6b7280">SI302 • 3 SKS</text>
+            <rect x="290" y="300" width="52" height="26" rx="8" fill="#e7f6ec"/>
+            <text x="316" y="318" font-size="12" font-weight="bold" fill="#166534" text-anchor="middle">A</text>
+            <rect x="26" y="354" width="328" height="52" rx="14" fill="#fff" stroke="#e3e8f2"/>
+            <text x="40" y="376" font-size="12.5" font-weight="bold" fill="#1a2233">Rekayasa Perangkat Lunak</text>
+            <text x="40" y="394" font-size="11" fill="#6b7280">SI303 • 3 SKS</text>
+            <rect x="290" y="364" width="52" height="26" rx="8" fill="#fff4e5"/>
+            <text x="316" y="382" font-size="12" font-weight="bold" fill="#9a3412" text-anchor="middle">B</text>
+          </g>
+          <use href="#navbar"/>
+        </svg>
+        <figcaption>Nilai &amp; IPK</figcaption>
+      </figure>
+
+      <figure class="mockup" style="margin:0">
+        <svg viewBox="0 0 380 820" role="img" aria-label="Mockup pengumuman">
+          <use href="#phone"/><use href="#sb"/>
+          <rect x="14" y="44" width="352" height="66" fill="url(#appGrad)"/>
+          <text x="190" y="86" font-size="16" font-weight="bold" fill="#fff" font-family="Arial" text-anchor="middle">Pengumuman</text>
+          <g font-family="Arial">
+            <rect x="26" y="126" width="328" height="66" rx="14" fill="#fff" stroke="#e3e8f2"/>
+            <text x="42" y="150" font-size="13" font-weight="bold" fill="#1a2233">Jadwal Ujian Akhir Semester</text>
+            <text x="42" y="170" font-size="11" fill="#6b7280">UAS dilaksanakan mulai 20 Agustus 2026.</text>
+            <text x="42" y="184" font-size="10" fill="#9ca3af">08 Agu 2026</text>
+            <rect x="26" y="204" width="328" height="66" rx="14" fill="#fff" stroke="#e3e8f2"/>
+            <text x="42" y="228" font-size="13" font-weight="bold" fill="#1a2233">Pengumpulan Tugas Pemrograman Mobile</text>
+            <text x="42" y="248" font-size="11" fill="#6b7280">Tugas aplikasi mobile paling lambat 15 Agu 2026.</text>
+            <text x="42" y="262" font-size="10" fill="#9ca3af">08 Agu 2026</text>
+            <rect x="26" y="282" width="328" height="66" rx="14" fill="#fff" stroke="#e3e8f2"/>
+            <text x="42" y="306" font-size="13" font-weight="bold" fill="#1a2233">Informasi Akademik</text>
+            <text x="42" y="326" font-size="11" fill="#6b7280">Selalu periksa informasi akademik via MahaTrack.</text>
+            <text x="42" y="340" font-size="10" fill="#9ca3af">08 Agu 2026</text>
+          </g>
+          <use href="#navbar"/>
+        </svg>
+        <figcaption>Pengumuman Akademik</figcaption>
+      </figure>
+
+      <figure class="mockup" style="margin:0">
+        <svg viewBox="0 0 380 820" role="img" aria-label="Mockup profil">
+          <use href="#phone"/><use href="#sb"/>
+          <rect x="14" y="44" width="352" height="66" fill="url(#appGrad)"/>
+          <text x="190" y="86" font-size="16" font-weight="bold" fill="#fff" font-family="Arial" text-anchor="middle">Profil</text>
+          <g font-family="Arial">
+            <circle cx="190" cy="160" r="34" fill="url(#appGrad)"/>
+            <text x="190" y="168" font-size="26" fill="#fff" text-anchor="middle">AM</text>
+            <text x="190" y="212" font-size="16" font-weight="bold" fill="#1a2233" text-anchor="middle">Andi Muhammad</text>
+            <text x="190" y="232" font-size="12" fill="#6b7280" text-anchor="middle">23010001</text>
+            <rect x="26" y="260" width="328" height="42" rx="12" fill="#fff" stroke="#e3e8f2"/>
+            <text x="40" y="285" font-size="12.5" font-weight="bold" fill="#1a2233">Sistem Informasi</text>
+            <text x="320" y="285" font-size="11" fill="#6b7280" text-anchor="end">Prodi</text>
+            <rect x="26" y="310" width="328" height="42" rx="12" fill="#fff" stroke="#e3e8f2"/>
+            <text x="40" y="335" font-size="12.5" font-weight="bold" fill="#1a2233">Semester 6</text>
+            <text x="320" y="335" font-size="11" fill="#6b7280" text-anchor="end">Semester</text>
+            <rect x="26" y="360" width="328" height="42" rx="12" fill="#fff" stroke="#e3e8f2"/>
+            <text x="40" y="385" font-size="12.5" font-weight="bold" fill="#1a2233">andi@gmail.com</text>
+            <text x="320" y="385" font-size="11" fill="#6b7280" text-anchor="end">Email</text>
+            <rect x="26" y="410" width="328" height="42" rx="12" fill="#fff" stroke="#e3e8f2"/>
+            <text x="40" y="435" font-size="12.5" font-weight="bold" fill="#1a2233">081234567890</text>
+            <text x="320" y="435" font-size="11" fill="#6b7280" text-anchor="end">No. HP</text>
+            <rect x="26" y="468" width="328" height="46" rx="12" fill="url(#appGrad)"/>
+            <text x="190" y="497" font-size="13.5" font-weight="bold" fill="#fff" text-anchor="middle">Edit Profil</text>
+          </g>
+          <use href="#navbar"/>
+        </svg>
+        <figcaption>Profil Mahasiswa</figcaption>
+      </figure>
+
+      <figure class="mockup" style="margin:0">
+        <svg viewBox="0 0 380 820" role="img" aria-label="Mockup mata kuliah">
+          <use href="#phone"/><use href="#sb"/>
+          <rect x="14" y="44" width="352" height="66" fill="url(#appGrad)"/>
+          <text x="190" y="86" font-size="16" font-weight="bold" fill="#fff" font-family="Arial" text-anchor="middle">Mata Kuliah</text>
+          <g font-family="Arial">
+            <rect x="26" y="126" width="328" height="54" rx="14" fill="#fff" stroke="#e3e8f2"/>
+            <rect x="38" y="138" width="52" height="30" rx="8" fill="#e7eefa"/>
+            <text x="64" y="158" font-size="10.5" font-weight="bold" fill="#1e40af" text-anchor="middle">SI301</text>
+            <text x="100" y="154" font-size="13" font-weight="bold" fill="#1a2233">Pemrograman Mobile</text>
+            <text x="100" y="171" font-size="11" fill="#6b7280">3 SKS • Dr. Budi</text>
+            <rect x="26" y="192" width="328" height="54" rx="14" fill="#fff" stroke="#e3e8f2"/>
+            <rect x="38" y="204" width="52" height="30" rx="8" fill="#e7eefa"/>
+            <text x="64" y="224" font-size="10.5" font-weight="bold" fill="#1e40af" text-anchor="middle">SI302</text>
+            <text x="100" y="220" font-size="13" font-weight="bold" fill="#1a2233">Basis Data</text>
+            <text x="100" y="237" font-size="11" fill="#6b7280">3 SKS • Dr. Ahmad</text>
+            <rect x="26" y="258" width="328" height="54" rx="14" fill="#fff" stroke="#e3e8f2"/>
+            <rect x="38" y="270" width="52" height="30" rx="8" fill="#e7eefa"/>
+            <text x="64" y="290" font-size="10.5" font-weight="bold" fill="#1e40af" text-anchor="middle">SI303</text>
+            <text x="100" y="286" font-size="13" font-weight="bold" fill="#1a2233">Rekayasa Perangkat Lunak</text>
+            <text x="100" y="303" font-size="11" fill="#6b7280">3 SKS • Dr. Siti</text>
+          </g>
+          <use href="#navbar"/>
+        </svg>
+        <figcaption>Daftar Mata Kuliah</figcaption>
+      </figure>
+    </div>
+
+    <h3>Panel Admin</h3>
+    <div class="grid grid-2">
+      <figure class="mockup" style="margin:0">
+        <svg viewBox="0 0 380 820" role="img" aria-label="Mockup dashboard admin">
+          <use href="#phone"/><use href="#sb"/>
+          <rect x="14" y="44" width="352" height="66" fill="url(#appGrad)"/>
+          <text x="190" y="86" font-size="16" font-weight="bold" fill="#fff" font-family="Arial" text-anchor="middle">Dashboard Admin</text>
+          <text x="30" y="122" font-size="14" font-weight="bold" fill="#1a2233" font-family="Arial">Selamat datang, Admin</text>
+          <g font-family="Arial">
+            <rect x="26" y="134" width="106" height="58" rx="12" fill="#e7eefa"/><text x="38" y="158" font-size="17" font-weight="bold" fill="#1e40af">4</text><text x="38" y="176" font-size="10.5" fill="#4b5563">Users</text>
+            <rect x="142" y="134" width="106" height="58" rx="12" fill="#e0f7fa"/><text x="154" y="158" font-size="17" font-weight="bold" fill="#0e7490">3</text><text x="154" y="176" font-size="10.5" fill="#4b5563">Mahasiswa</text>
+            <rect x="258" y="134" width="94" height="58" rx="12" fill="#fff4e5"/><text x="270" y="158" font-size="17" font-weight="bold" fill="#9a3412">5</text><text x="270" y="176" font-size="10.5" fill="#4b5563">MK</text>
+            <rect x="26" y="204" width="106" height="58" rx="12" fill="#e7f6ec"/><text x="38" y="228" font-size="17" font-weight="bold" fill="#166534">5</text><text x="38" y="246" font-size="10.5" fill="#4b5563">Jadwal</text>
+            <rect x="142" y="204" width="106" height="58" rx="12" fill="#f3e8ff"/><text x="154" y="228" font-size="17" font-weight="bold" fill="#6b21a8">4</text><text x="154" y="246" font-size="10.5" fill="#4b5563">Tugas</text>
+            <rect x="258" y="204" width="94" height="58" rx="12" fill="#fdeaea"/><text x="270" y="228" font-size="17" font-weight="bold" fill="#991b1b">8</text><text x="270" y="246" font-size="10.5" fill="#4b5563">Nilai</text>
+          </g>
+          <g font-family="Arial">
+            <text x="30" y="288" font-size="13" font-weight="bold" fill="#1a2233">Menu Kelola</text>
+            <rect x="26" y="298" width="328" height="40" rx="10" fill="#fff" stroke="#e3e8f2"/><text x="40" y="322" font-size="12.5" fill="#1a2233">Kelola Mahasiswa</text><text x="334" y="322" font-size="13" fill="#9ca3af" text-anchor="end">›</text>
+            <rect x="26" y="346" width="328" height="40" rx="10" fill="#fff" stroke="#e3e8f2"/><text x="40" y="370" font-size="12.5" fill="#1a2233">Kelola Mata Kuliah</text><text x="334" y="370" font-size="13" fill="#9ca3af" text-anchor="end">›</text>
+            <rect x="26" y="394" width="328" height="40" rx="10" fill="#fff" stroke="#e3e8f2"/><text x="40" y="418" font-size="12.5" fill="#1a2233">Kelola Jadwal</text><text x="334" y="418" font-size="13" fill="#9ca3af" text-anchor="end">›</text>
+            <rect x="26" y="442" width="328" height="40" rx="10" fill="#fff" stroke="#e3e8f2"/><text x="40" y="466" font-size="12.5" fill="#1a2233">Kelola Tugas</text><text x="334" y="466" font-size="13" fill="#9ca3af" text-anchor="end">›</text>
+            <rect x="26" y="490" width="328" height="40" rx="10" fill="#fff" stroke="#e3e8f2"/><text x="40" y="514" font-size="12.5" fill="#1a2233">Kelola Nilai</text><text x="334" y="514" font-size="13" fill="#9ca3af" text-anchor="end">›</text>
+            <rect x="26" y="538" width="328" height="40" rx="10" fill="#fff" stroke="#e3e8f2"/><text x="40" y="562" font-size="12.5" fill="#1a2233">Kelola Pengumuman</text><text x="334" y="562" font-size="13" fill="#9ca3af" text-anchor="end">›</text>
+          </g>
+        </svg>
+        <figcaption>Dashboard Admin</figcaption>
+      </figure>
+
+      <figure class="mockup" style="margin:0">
+        <svg viewBox="0 0 380 820" role="img" aria-label="Mockup kelola tugas admin">
+          <use href="#phone"/><use href="#sb"/>
+          <rect x="14" y="44" width="352" height="66" fill="url(#appGrad)"/>
+          <text x="190" y="86" font-size="16" font-weight="bold" fill="#fff" font-family="Arial" text-anchor="middle">Kelola Tugas</text>
+          <g font-family="Arial">
+            <rect x="26" y="126" width="328" height="46" rx="12" fill="#fff" stroke="#e3e8f2"/>
+            <text x="38" y="146" font-size="12" font-weight="bold" fill="#1a2233">Membuat Aplikasi Flutter</text>
+            <text x="38" y="162" font-size="10.5" fill="#6b7280">Andi • SI301</text>
+            <rect x="240" y="138" width="44" height="24" rx="8" fill="#e7eefa"/><text x="262" y="155" font-size="11" font-weight="bold" fill="#1e40af" text-anchor="middle">Edit</text>
+            <rect x="292" y="138" width="44" height="24" rx="8" fill="#fdeaea"/><text x="314" y="155" font-size="11" font-weight="bold" fill="#991b1b" text-anchor="middle">Hapus</text>
+            <rect x="26" y="184" width="328" height="46" rx="12" fill="#fff" stroke="#e3e8f2"/>
+            <text x="38" y="204" font-size="12" font-weight="bold" fill="#1a2233">Membuat ERD</text>
+            <text x="38" y="220" font-size="10.5" fill="#6b7280">Andi • SI302</text>
+            <rect x="240" y="196" width="44" height="24" rx="8" fill="#e7eefa"/><text x="262" y="213" font-size="11" font-weight="bold" fill="#1e40af" text-anchor="middle">Edit</text>
+            <rect x="292" y="196" width="44" height="24" rx="8" fill="#fdeaea"/><text x="314" y="213" font-size="11" font-weight="bold" fill="#991b1b" text-anchor="middle">Hapus</text>
+            <rect x="26" y="242" width="328" height="46" rx="12" fill="#fff" stroke="#e3e8f2"/>
+            <text x="38" y="262" font-size="12" font-weight="bold" fill="#1a2233">Praktikum Flutter</text>
+            <text x="38" y="278" font-size="10.5" fill="#6b7280">Budi • SI301</text>
+            <rect x="240" y="254" width="44" height="24" rx="8" fill="#e7eefa"/><text x="262" y="271" font-size="11" font-weight="bold" fill="#1e40af" text-anchor="middle">Edit</text>
+            <rect x="292" y="254" width="44" height="24" rx="8" fill="#fdeaea"/><text x="314" y="271" font-size="11" font-weight="bold" fill="#991b1b" text-anchor="middle">Hapus</text>
+            <circle cx="330" cy="380" r="28" fill="url(#appGrad)"/>
+            <text x="330" y="392" font-size="26" fill="#fff" text-anchor="middle">+</text>
+          </g>
+        </svg>
+        <figcaption>Kelola Data (CRUD) — Admin</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 8. ALUR -->
+  <section id="alur">
+    <h2><span class="num">08</span> Alur Penggunaan</h2>
+    <div class="grid grid-2">
+      <div class="card">
+        <h3>Alur Mahasiswa</h3>
+        <div class="step"><span class="n">1</span><div><b>Buka Aplikasi</b><p>MahaTrack menampilkan halaman login. Mahasiswa baru dapat memilih <i>Daftar</i> dan mengisi NIM, prodi, semester, serta data lainnya.</p></div></div>
+        <div class="step"><span class="n">2</span><div><b>Login</b><p>Masukkan email dan password. Server memverifikasi kredensial lalu mengembalikan token JWT yang disimpan di perangkat (SharedPreferences).</p></div></div>
+        <div class="step"><span class="n">3</span><div><b>Beranda</b><p>Lihat ringkasan SKS, tugas belum, IPK, jadwal hari ini, tugas terdekat, dan pengumuman.</p></div></div>
+        <div class="step"><span class="n">4</span><div><b>Navigasi Fitur</b><p>Gunakan menu bawah: Jadwal, Tugas, Nilai, Profil. Buka Mata Kuliah &amp; Pengumuman dari menu terkait.</p></div></div>
+        <div class="step"><span class="n">5</span><div><b>Kerjakan Tugas</b><p>Ubah status tugas ke <i>Selesai</i> dan/atau unggah file jawaban.</p></div></div>
+        <div class="step"><span class="n">6</span><div><b>Keluar</b><p>Tekan tombol logout dari halaman profil; token dihapus dan kembali ke login.</p></div></div>
+      </div>
+      <div class="card">
+        <h3>Alur Admin</h3>
+        <div class="step"><span class="n">1</span><div><b>Login Admin</b><p>Masuk dengan akun ber-role admin (mis. admin@mahatrack.com).</p></div></div>
+        <div class="step"><span class="n">2</span><div><b>Dashboard</b><p>Lihat statistik jumlah data pada seluruh entitas.</p></div></div>
+        <div class="step"><span class="n">3</span><div><b>Kelola Data</b><p>Pilih menu (Users, Mahasiswa, Mata Kuliah, Jadwal, Tugas, Nilai, Pengumuman) untuk menambah, mengubah, atau menghapus data.</p></div></div>
+        <div class="step"><span class="n">4</span><div><b>Publikasikan</b><p>Tambahkan pengumuman agar langsung tampil di aplikasi mahasiswa.</p></div></div>
+      </div>
+    </div>
+    <div class="flow" style="margin-top:24px">
+      <div class="node fill">Mahasiswa<br><small>Flutter App</small></div>
+      <div class="arrow">→</div>
+      <div class="node">REST API<br><small>Node.js + Express</small></div>
+      <div class="arrow">→</div>
+      <div class="node">Database<br><small>mahatrack_db (MySQL)</small></div>
+    </div>
+  </section>
+
+  <!-- 9. ROLE -->
+  <section id="role">
+    <h2><span class="num">09</span> Role Pengguna</h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Role</th><th>Hak Akses</th><th>Contoh Akun Demo</th></tr></thead>
+        <tbody>
+          <tr><td><span class="tag t-blue">Mahasiswa</span></td><td>Login/registrasi, melihat profil, mata kuliah, jadwal, tugas (termasuk upload &amp; ubah status), nilai, dan pengumuman.</td><td>andi@gmail.com / password</td></tr>
+          <tr><td><span class="tag t-purple">Admin</span></td><td>Semua akses mahasiswa + dashboard statistik dan CRUD users, mahasiswa, mata kuliah, jadwal, tugas, nilai, pengumuman.</td><td>admin@mahatrack.com / password</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note ok">Otorisasi diterapkan dua lapis: token JWT memastikan pengguna sudah login, dan middleware <code>requireRole('admin')</code> / <code>requireRole('mahasiswa')</code> membatasi akses sesuai peran.</p>
+  </section>
+
+  <!-- 10. MODUL -->
+  <section id="modul">
+    <h2><span class="num">10</span> Modul Sistem</h2>
+    <div class="grid grid-3">
+      <div class="card"><h3>Modul Autentikasi</h3><ul class="bullets"><li>Login</li><li>Registrasi</li><li>Restore sesi (token)</li><li>Logout</li></ul></div>
+      <div class="card"><h3>Modul Mahasiswa</h3><ul class="bullets"><li>Profil &amp; edit profil</li><li>Mata kuliah</li><li>Jadwal harian</li><li>Tugas &amp; unggah file</li><li>Nilai &amp; IPK</li><li>Pengumuman</li></ul></div>
+      <div class="card"><h3>Modul Admin</h3><ul class="bullets"><li>Dashboard statistik</li><li>CRUD users</li><li>CRUD mahasiswa</li><li>CRUD mata kuliah</li><li>CRUD jadwal</li><li>CRUD tugas &amp; nilai</li><li>CRUD pengumuman</li></ul></div>
+    </div>
+  </section>
+
+  <!-- 11. TEKNOLOGI -->
+  <section id="teknologi">
+    <h2><span class="num">11</span> Teknologi yang Digunakan</h2>
+    <div class="grid grid-3">
+      <div class="card"><h3>Frontend Mobile</h3>
+        <ul class="bullets">
+          <li>Flutter (Dart SDK ^3.12)</li>
+          <li>Provider (state management)</li>
+          <li>SharedPreferences (sesi)</li>
+          <li>file_picker (unggah tugas)</li>
+          <li>url_launcher</li>
+          <li>Material Design 3</li>
+        </ul>
+      </div>
+      <div class="card"><h3>Backend</h3>
+        <ul class="bullets">
+          <li>Node.js + Express 4</li>
+          <li>mysql2 (connection pool)</li>
+          <li>jsonwebtoken (JWT)</li>
+          <li>bcryptjs (hash password)</li>
+          <li>multer (upload file, maks 10 MB)</li>
+          <li>cors</li>
+        </ul>
+      </div>
+      <div class="card"><h3>Database &amp; Lainnya</h3>
+        <ul class="bullets">
+          <li>MySQL 8.4 (utf8mb4)</li>
+          <li>Database: mahatrack_db (7 tabel)</li>
+          <li>HTTP: package <code>http</code></li>
+          <li>Format tanggal: <code>intl</code></li>
+          <li>Versi kontrol: Git &amp; GitHub</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12. ARSITEKTUR -->
+  <section id="arsitektur">
+    <h2><span class="num">12</span> Arsitektur Sistem</h2>
+    <div class="flow">
+      <div class="node fill">Presentation<br><small>Screens &amp; Widgets</small></div>
+      <div class="arrow">→</div>
+      <div class="node">State<br><small>Provider (ChangeNotifier)</small></div>
+      <div class="arrow">→</div>
+      <div class="node">Service<br><small>ApiService, MahaTrackApi</small></div>
+      <div class="arrow">→</div>
+      <div class="node">Model<br><small>fromJson</small></div>
+    </div>
+    <p class="tocenter lead" style="margin:6px 0 18px">Alur data pada aplikasi Flutter (lapisan data)</p>
+    <div class="flow">
+      <div class="node">Flutter App<br><small>Android / Web</small></div>
+      <div class="arrow">⇄</div>
+      <div class="node">REST API :8000<br><small>Express — /api/*</small></div>
+      <div class="arrow">⇄</div>
+      <div class="node">MySQL<br><small>mahatrack_db</small></div>
+    </div>
+    <div class="card" style="margin-top:18px">
+      <h3>Arsitektur Backend (Express)</h3>
+      <pre><span class="cm">// Struktur direktori backend</span>
+backend/
+├── server.js                  <span class="cm"># entry point, mounting routes</span>
+├── src/
+│   ├── db.js                  <span class="cm"># koneksi MySQL (connection pool)</span>
+│   ├── jwt.js                 <span class="cm"># sign/verify JWT + requireRole</span>
+│   ├── routes_auth.js         <span class="cm"># /login, /register, /me</span>
+│   ├── routes_mahasiswa.js    <span class="cm"># profil, mata kuliah, jadwal, tugas, nilai, pengumuman</span>
+│   └── routes_admin.js        <span class="cm"># CRUD admin + dashboard</span>
+└── uploads/                   <span class="cm"># penyimpanan file tugas</span></pre>
+    </div>
+  </section>
+
+  <!-- 13. API -->
+  <section id="api">
+    <h2><span class="num">13</span> Dokumentasi API</h2>
+    <p class="lead">Base URL: <code>http://localhost:8000/api</code> &nbsp;•&nbsp; Android emulator: <code>http://10.0.2.2:8000/api</code></p>
+
+    <h3>Autentikasi</h3>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Metode</th><th>Endpoint</th><th>Deskripsi</th><th>Akses</th></tr></thead>
+      <tbody>
+        <tr><td><span class="method m-post">POST</span></td><td><code>/login</code></td><td>Login dan mendapatkan token JWT</td><td><span class="tag t-green">Publik</span></td></tr>
+        <tr><td><span class="method m-post">POST</span></td><td><code>/register</code></td><td>Registrasi akun mahasiswa baru</td><td><span class="tag t-green">Publik</span></td></tr>
+        <tr><td><span class="method m-get">GET</span></td><td><code>/me</code></td><td>Info user yang sedang login</td><td><span class="tag t-blue">Token</span></td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>Modul Mahasiswa</h3>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Metode</th><th>Endpoint</th><th>Deskripsi</th><th>Akses</th></tr></thead>
+      <tbody>
+        <tr><td><span class="method m-get">GET</span></td><td><code>/mahasiswa/profil</code></td><td>Ambil profil mahasiswa yang login</td><td><span class="tag t-blue">Token</span></td></tr>
+        <tr><td><span class="method m-put">PUT</span></td><td><code>/mahasiswa/profil</code></td><td>Perbarui profil mahasiswa</td><td><span class="tag t-blue">Token</span></td></tr>
+        <tr><td><span class="method m-get">GET</span></td><td><code>/mata-kuliah</code></td><td>Daftar mata kuliah</td><td><span class="tag t-blue">Token</span></td></tr>
+        <tr><td><span class="method m-get">GET</span></td><td><code>/jadwal</code></td><td>Jadwal perkuliahan (urut hari &amp; jam)</td><td><span class="tag t-blue">Token</span></td></tr>
+        <tr><td><span class="method m-get">GET</span></td><td><code>/tugas</code></td><td>Daftar tugas milik mahasiswa</td><td><span class="tag t-blue">Mahasiswa</span></td></tr>
+        <tr><td><span class="method m-patch">PATCH</span></td><td><code>/tugas/:id</code></td><td>Ubah status tugas (belum/selesai)</td><td><span class="tag t-blue">Mahasiswa</span></td></tr>
+        <tr><td><span class="method m-post">POST</span></td><td><code>/tugas/:id/upload</code></td><td>Unggah file jawaban (field <code>file</code>)</td><td><span class="tag t-blue">Mahasiswa</span></td></tr>
+        <tr><td><span class="method m-get">GET</span></td><td><code>/tugas/:id/file</code></td><td>Unduh file tugas (token via header/query)</td><td><span class="tag t-blue">Mahasiswa</span></td></tr>
+        <tr><td><span class="method m-get">GET</span></td><td><code>/nilai</code></td><td>Daftar nilai mahasiswa</td><td><span class="tag t-blue">Mahasiswa</span></td></tr>
+        <tr><td><span class="method m-get">GET</span></td><td><code>/pengumuman</code></td><td>Pengumuman terbaru (urut tanggal)</td><td><span class="tag t-blue">Token</span></td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>Modul Admin</h3>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Metode</th><th>Endpoint</th><th>Deskripsi</th><th>Akses</th></tr></thead>
+      <tbody>
+        <tr><td><span class="method m-get">GET</span></td><td><code>/admin/dashboard</code></td><td>Statistik jumlah seluruh entitas</td><td><span class="tag t-purple">Admin</span></td></tr>
+        <tr><td colspan="2"><code>/admin/users</code> • <code>/admin/mahasiswa</code> • <code>/admin/mata-kuliah</code> • <code>/admin/jadwal</code> • <code>/admin/tugas</code> • <code>/admin/nilai</code> • <code>/admin/pengumuman</code></td><td>CRUD (GET list, POST, PUT/:id, DELETE/:id)</td><td><span class="tag t-purple">Admin</span></td></tr>
+        <tr><td><span class="method m-get">GET</span></td><td><code>/admin/tugas/:id/file</code></td><td>Unduh file tugas siapa pun</td><td><span class="tag t-purple">Admin</span></td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">Endpoint admin dilindungi oleh <code>requireRole('admin')</code>. Header yang dibutuhkan: <code>Authorization: Bearer &lt;token&gt;</code>. Semua password dikirim sebagai JSON dan disimpan ter-hash (bcrypt).</p>
+
+    <h3>Contoh Request &amp; Response</h3>
+
+    <h4>1. Login</h4>
+    <pre><span class="c">POST</span> /api/login
+<span class="cm">Content-Type: application/json</span>
+
+{
+  <span class="o">"email"</span>: <span class="g">"andi@gmail.com"</span>,
+  <span class="o">"password"</span>: <span class="g">"password"</span>
+}
+
+<span class="cm">// Response 200 OK</span>
+{
+  <span class="o">"token"</span>: <span class="g">"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."</span>,
+  <span class="o">"user"</span>: {
+    <span class="o">"id"</span>: 2,
+    <span class="o">"name"</span>: <span class="g">"Andi Muhammad"</span>,
+    <span class="o">"email"</span>: <span class="g">"andi@gmail.com"</span>,
+    <span class="o">"role"</span>: <span class="g">"mahasiswa"</span>
+  }
+}
+
+<span class="cm">// Response 401 — kredensial salah</span>
+{ <span class="o">"message"</span>: <span class="g">"Email atau password salah."</span> }</pre>
+
+    <h4>2. Ambil Jadwal</h4>
+    <pre><span class="c">GET</span> /api/jadwal
+<span class="cm">Authorization: Bearer &lt;token&gt;</span>
+
+<span class="cm">// Response 200 OK</span>
+{
+  <span class="o">"data"</span>: [
+    {
+      <span class="o">"id"</span>: 1,
+      <span class="o">"mata_kuliah_id"</span>: 1,
+      <span class="o">"hari"</span>: <span class="g">"Senin"</span>,
+      <span class="o">"jam_mulai"</span>: <span class="g">"08:00:00"</span>,
+      <span class="o">"jam_selesai"</span>: <span class="g">"10:30:00"</span>,
+      <span class="o">"ruangan"</span>: <span class="g">"Lab Komputer 1"</span>,
+      <span class="o">"mata_kuliah"</span>: {
+        <span class="o">"id"</span>: 1, <span class="o">"kode_mk"</span>: <span class="g">"SI301"</span>,
+        <span class="o">"nama_mk"</span>: <span class="g">"Pemrograman Mobile"</span>,
+        <span class="o">"sks"</span>: 3, <span class="o">"semester"</span>: 6, <span class="o">"dosen"</span>: <span class="g">"Dr. Budi"</span>
+      }
+    }
+  ]
+}</pre>
+
+    <h4>3. Update Status Tugas</h4>
+    <pre><span class="c">PATCH</span> /api/tugas/3
+<span class="cm">Authorization: Bearer &lt;token&gt;</span>
+
+{ <span class="o">"status"</span>: <span class="g">"selesai"</span> }
+
+<span class="cm">// Response 200 OK</span>
+{
+  <span class="o">"data"</span>: {
+    <span class="o">"id"</span>: 3, <span class="o">"judul"</span>: <span class="g">"Laporan RPL"</span>,
+    <span class="o">"status"</span>: <span class="g">"selesai"</span>,
+    <span class="o">"deadline"</span>: <span class="g">"2026-08-20 23:59:00"</span>,
+    <span class="o">"mata_kuliah"</span>: { <span class="o">"kode_mk"</span>: <span class="g">"SI303"</span>, <span class="o">"nama_mk"</span>: <span class="g">"Rekayasa Perangkat Lunak"</span> }
+  }
+}</pre>
+
+    <h4>4. Dashboard Admin</h4>
+    <pre><span class="c">GET</span> /api/admin/dashboard
+<span class="cm">Authorization: Bearer &lt;token admin&gt;</span>
+
+<span class="cm">// Response 200 OK</span>
+{
+  <span class="o">"data"</span>: {
+    <span class="o">"users"</span>: 4, <span class="o">"mahasiswa"</span>: 3, <span class="o">"mata_kuliah"</span>: 5,
+    <span class="o">"jadwal"</span>: 5, <span class="o">"tugas"</span>: 4, <span class="o">"nilai"</span>: 8, <span class="o">"pengumuman"</span>: 3
+  }
+}</pre>
+
+    <h4>5. Kode Error Umum</h4>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Status</th><th>Contoh Body</th><th>Penjelasan</th></tr></thead>
+      <tbody>
+        <tr><td><span class="tag t-orange">400</span></td><td><code>{"message":"Email dan password wajib diisi."}</code></td><td>Validasi input gagal / duplikat / kolom tidak dikenal.</td></tr>
+        <tr><td><span class="tag t-red">401</span></td><td><code>{"message":"Token tidak valid atau kedaluwarsa."}</code></td><td>Token salah/kedaluwarsa atau tidak dikirim.</td></tr>
+        <tr><td><span class="tag t-red">403</span></td><td><code>{"message":"Akses ditolak."}</code></td><td>Role tidak berhak mengakses endpoint.</td></tr>
+        <tr><td><span class="tag t-blue">404</span></td><td><code>{"message":"Endpoint tidak ditemukan."}</code></td><td>URL salah / data tidak ada.</td></tr>
+        <tr><td><span class="tag t-purple">503</span></td><td><code>{"message":"Gagal terhubung ke database mahatrack_db."}</code></td><td>Koneksi database terputus.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- 14. INSTALASI -->
+  <section id="instalasi">
+    <h2><span class="num">14</span> Langkah Instalasi</h2>
+    <div class="grid grid-2">
+      <div class="card">
+        <h3>1. Siapkan Database</h3>
+        <pre><span class="cm"># Import skema + data contoh ke MySQL</span>
+mysql -u root -p &lt; mahatrack_db.sql</pre>
+        <p class="lead">Database <code>mahatrack_db</code> beserta 7 tabel dan data contoh akan dibuat otomatis.</p>
+      </div>
+      <div class="card">
+        <h3>2. Jalankan Backend</h3>
+        <pre><span class="cm"># Dari folder backend</span>
+npm install
+npm start        <span class="cm"># API berjalan di port 8000</span></pre>
+        <p class="lead">Opsional: set variabel <code>DB_HOST</code>, <code>DB_USER</code>, <code>DB_PASSWORD</code>, <code>DB_NAME</code>, dan <code>JWT_SECRET</code>.</p>
+      </div>
+      <div class="card">
+        <h3>3. Jalankan Aplikasi Flutter</h3>
+        <pre><span class="cm"># Dari folder aplikasi</span>
+flutter pub get
+flutter run       <span class="cm"># emulator Android / web</span>
+<span class="cm"># atau buat APK</span>
+flutter build apk --debug</pre>
+        <p class="lead">Base URL otomatis: <code>10.0.2.2:8000</code> (emulator Android) atau <code>localhost:8000</code> (web/desktop). Untuk perangkat fisik, ubah <code>baseUrl</code> di <code>lib/services/api_service.dart</code> ke IP LAN komputer.</p>
+      </div>
+      <div class="card">
+        <h3>4. Akun Demo</h3>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Role</th><th>Email</th><th>Password</th></tr></thead>
+          <tbody>
+            <tr><td><span class="tag t-purple">Admin</span></td><td>admin@mahatrack.com</td><td>password</td></tr>
+            <tr><td><span class="tag t-blue">Mahasiswa</span></td><td>andi@gmail.com</td><td>password</td></tr>
+            <tr><td><span class="tag t-blue">Mahasiswa</span></td><td>budi@gmail.com</td><td>password</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 15. KEBUTUHAN -->
+  <section id="kebutuhan">
+    <h2><span class="num">15</span> Kebutuhan Sistem</h2>
+    <div class="grid grid-3">
+      <div class="card"><h3>Pengembangan</h3>
+        <ul class="bullets">
+          <li>Flutter SDK ^3.12 (Dart 3)</li>
+          <li>Android Studio / editor pendukung</li>
+          <li>Node.js 18+ &amp; npm</li>
+          <li>MySQL 8.x</li>
+          <li>Rekomendasi RAM ≥ 3 GB (mengikuti spesifikasi mesin pengembangan)</li>
+        </ul>
+      </div>
+      <div class="card"><h3>Perangkat Pengguna (Android)</h3>
+        <ul class="bullets">
+          <li>Android 5.0 (Lollipop) ke atas</li>
+          <li>Koneksi internet stabil</li>
+          <li>Penyimpanan ± 30 MB</li>
+        </ul>
+      </div>
+      <div class="card"><h3>Server Backend</h3>
+        <ul class="bullets">
+          <li>Node.js 18+</li>
+          <li>MySQL 8.4+</li>
+          <li>Port 8000 (API) terbuka</li>
+          <li>Ruang penyimpanan untuk upload tugas (maks 10 MB/berkas)</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 16. KEAMANAN -->
+  <section id="keamanan">
+    <h2><span class="num">16</span> Keamanan Aplikasi</h2>
+    <div class="grid grid-2">
+      <div class="card">
+        <h3>Yang Sudah Diterapkan</h3>
+        <ul class="clean">
+          <li><b>Autentikasi JWT</b> — setiap request yang dilindungi memerlukan token (masa berlaku 1 hari).</li>
+          <li><b>Otorisasi berbasis peran</b> — middleware <code>requireRole('admin'|'mahasiswa')</code> membatasi akses endpoint.</li>
+          <li><b>Password ter-hash</b> — password baru disimpan dengan bcrypt (10 rounds).</li>
+          <li><b>SQL injection</b> — seluruh query memakai prepared statement / parameterized query.</li>
+          <li><b>Validasi input server</b> — email, panjang password, tipe semester, dsb.</li>
+          <li><b>Pembatasan upload</b> — ukuran file dibatasi 10 MB dan nama file disanitasi.</li>
+          <li><b>Cek kepemilikan data</b> — mahasiswa hanya bisa mengakses/mengubah tugas miliknya sendiri.</li>
+          <li><b>CORS</b> — diaktifkan untuk mendukung akses lintas origin.</li>
+          <li><b>Umpan balik error</b> — pesan error dikirim tanpa membocorkan detail internal server.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Catatan &amp; Rekomendasi</h3>
+        <ul class="clean red">
+          <li>Akun <i>seed/demo</i> memakai password plaintext — hanya untuk keperluan demo; ganti segera di produksi.</li>
+          <li>Gunakan <code>JWT_SECRET</code> yang kuat melalui environment variable di produksi (bukan default).</li>
+          <li>Terapkan HTTPS/TLS pada deployment server nyata.</li>
+          <li>Tambahkan rate-limiting login untuk mencegah brute force.</li>
+          <li>AndroidManifest release perlu <code>INTERNET</code> + <code>usesCleartextTraffic</code> untuk mengakses API http.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 17. PERFORMA -->
+  <section id="performa">
+    <h2><span class="num">17</span> Performa Aplikasi</h2>
+    <div class="grid grid-3">
+      <div class="card"><h3>Connection Pool</h3><p>Backend memakai pool koneksi MySQL (10 koneksi, <code>waitForConnections</code>) sehingga query berjalan tanpa membuka koneksi baru setiap saat.</p></div>
+      <div class="card"><h3>Query Efisien</h3><p>Data jadwal, tugas, dan nilai digabung dengan <code>JOIN</code> + <code>ORDER BY</code> di level SQL, mengurangi pemrosesan di aplikasi. Kolom FK terindeks otomatis.</p></div>
+      <div class="card"><h3>Client Responsif</h3><p>Aplikasi memakai <code>IndexedStack</code> sehingga pindah tab tidak memuat ulang layar, plus <code>RefreshIndicator</code> untuk pembaruan manual.</p></div>
+      <div class="card"><h3>Timeout</h3><p>Request HTTP diberi batas waktu 15 detik (30 detik untuk upload) sehingga aplikasi tidak menggantung saat jaringan bermasalah.</p></div>
+      <div class="card"><h3>Ringan</h3><p>Desain tampilan sederhana dengan list &amp; card membuat aplikasi terasa ringan bahkan di perangkat kelas menengah.</p></div>
+      <div class="card"><h3>Format Data</h3><p>Opsi <code>dateStrings</code> membuat tanggal/ waktu langsung terbaca sebagai teks tanpa parsing tambahan di client.</p></div>
+    </div>
+  </section>
+
+  <!-- 18. STUDI KASUS -->
+  <section id="studi">
+    <h2><span class="num">18</span> Studi Kasus</h2>
+    <div class="grid grid-2">
+      <div class="card">
+        <h3>Studi Kasus 1 — Mahasiswa Tidak Melewatkan Deadline</h3>
+        <p><b>Masalah:</b> Mahasiswa sering lupa deadline tugas karena info tersebar di banyak grup.</p>
+        <p><b>Solusi MahaTrack:</b> Halaman <i>Tugas</i> menampilkan semua tugas dengan deadline dan status. Mahasiswa mengubah status menjadi <i>selesai</i> dan mengunggah file jawaban langsung dari ponsel. <i>Hasil:</i> tugas lebih terpantau dan pengumpulan tidak tertinggal.</p>
+      </div>
+      <div class="card">
+        <h3>Studi Kasus 2 — Admin Mengelola Jadwal &amp; Pengumuman</h3>
+        <p><b>Masalah:</b> Admin kesulitan memperbarui jadwal dan menyebarkan informasi ke semua mahasiswa.</p>
+        <p><b>Solusi MahaTrack:</b> Panel admin menyediakan CRUD jadwal dan pengumuman. Begitu pengumuman disimpan, aplikasi mahasiswa langsung menampilkannya di beranda. <i>Hasil:</i> informasi akademik tersebar cepat dan seragam.</p>
+      </div>
+      <div class="card">
+        <h3>Studi Kasus 3 — Registrasi Mahasiswa Mandiri</h3>
+        <p><b>Masalah:</b> Pembuatan akun mahasiswa baru memerlukan proses administrasi manual.</p>
+        <p><b>Solusi MahaTrack:</b> Endpoint <code>/register</code> membuat akun user + profil mahasiswa dalam satu transaksi database, dengan validasi NIM dan email unik. <i>Hasil:</i> mahasiswa dapat bergabung secara mandiri.</p>
+      </div>
+      <div class="card">
+        <h3>Studi Kasus 4 — Transparansi Nilai</h3>
+        <p><b>Masalah:</b> Mahasiswa tidak tahu nilai mata kuliahnya sampai diumumkan manual.</p>
+        <p><b>Solusi MahaTrack:</b> Nilai per mata kuliah per semester tampil di halaman <i>Nilai</i> lengkap dengan predikat huruf dan IPK. <i>Hasil:</i> mahasiswa dapat memantau pencapaian akademiknya kapan saja.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 19. FAQ -->
+  <section id="faq">
+    <h2><span class="num">19</span> Pertanyaan Umum (FAQ)</h2>
+    <div class="card">
+      <h4>Q1. Apa itu MahaTrack?</h4>
+      <p>Aplikasi mobile sistem informasi akademik yang menampilkan jadwal kuliah, tugas, nilai, dan pengumuman untuk mahasiswa, serta panel admin untuk pengelolaan data akademik.</p>
+      <h4>Q2. Bagaimana cara login?</h4>
+      <p>Gunakan email dan password akun Anda. Akun demo mahasiswa: <code>andi@gmail.com / password</code>, admin: <code>admin@mahatrack.com / password</code>.</p>
+      <h4>Q3. Bagaimana cara mendaftar sebagai mahasiswa baru?</h4>
+      <p>Pilih menu "Daftar" di halaman login, lalu isi nama, email, password, NIM, prodi, fakultas, semester, dan kontak.</p>
+      <h4>Q4. Apa yang terjadi jika saya lupa password?</h4>
+      <p>Saat ini belum ada fitur reset password otomatis; hubungi admin melalui kontak di bagian bawah untuk reset manual.</p>
+      <h4>Q5. Berapa ukuran maksimal file tugas yang bisa diunggah?</h4>
+      <p>Maksimal 10 MB per berkas.</p>
+      <h4>Q6. Apakah data tugas hanya bisa dilihat oleh pemiliknya?</h4>
+      <p>Ya. Mahasiswa hanya dapat mengakses tugas miliknya sendiri; admin dapat melihat seluruh tugas.</p>
+      <h4>Q7. Teknologi apa yang dipakai?</h4>
+      <p>Flutter untuk aplikasi mobile, Node.js + Express untuk REST API, dan MySQL untuk database.</p>
+      <h4>Q8. Apakah aplikasi bisa dipakai tanpa internet?</h4>
+      <p>Tidak, aplikasi membutuhkan koneksi ke server API untuk mengambil dan mengirim data.</p>
+      <h4>Q9. Bagaimana cara mengubah data profil?</h4>
+      <p>Buka tab Profil lalu tekan "Edit Profil" untuk memperbarui data diri atau password.</p>
+      <h4>Q10. Apakah MahaTrack open-source?</h4>
+      <p>Ya, kode tersedia di GitHub (lihat bagian Lisensi &amp; tautan GitHub di bawah).</p>
+    </div>
+  </section>
+
+  <!-- 20. LISENSI -->
+  <section id="lisensi">
+    <h2><span class="num">20</span> Lisensi</h2>
+    <div class="card">
+      <p>Aplikasi MahaTrack dirilis di bawah lisensi <b>MIT License</b>.</p>
+<pre>MIT License
+
+Copyright (c) 2026 Andi Riefky
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.</pre>
+      <p><a href="https://github.com/andiikyy/backend-tugas-uas" target="_blank" rel="noopener">📦 Lihat kode sumber di GitHub</a></p>
+    </div>
+  </section>
+
+  <!-- 21. KONTAK -->
+  <section id="kontak">
+    <h2><span class="num">21</span> Hubungi Kami</h2>
+    <div class="grid grid-2">
+      <div class="card">
+        <h3>Kontak Pengembang</h3>
+        <ul class="clean">
+          <li><b>WhatsApp:</b> <a href="https://wa.me/6282237764725" target="_blank" rel="noopener">082237764725</a></li>
+          <li><b>GitHub:</b> <a href="https://github.com/andiikyy" target="_blank" rel="noopener">github.com/andiikyy</a></li>
+          <li><b>Backend Repo:</b> <a href="https://github.com/andiikyy/backend-tugas-uas" target="_blank" rel="noopener">github.com/andiikyy/backend-tugas-uas</a></li>
+          <li><b>Developer:</b> Andi Riefky</li>
+        </ul>
+      </div>
+      <div class="card tocenter" style="display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px">
+        <p class="lead" style="margin:0">Butuh bantuan, demo, atau ingin berkolaborasi?</p>
+        <a class="btn wa" style="color:#fff" href="https://wa.me/6282237764725" target="_blank" rel="noopener">💬 Chat WhatsApp 082237764725</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div>
+      <b>MahaTrack</b> — Sistem Informasi Akademik Mahasiswa<br>
+      <span style="opacity:.7">Flutter • Node.js • Express • MySQL • JWT</span>
+    </div>
+    <div style="text-align:right">
+      © 2026 Andi Riefky · MIT License<br>
+      <a href="#top" style="color:#93c5fd">Kembali ke atas ↑</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
